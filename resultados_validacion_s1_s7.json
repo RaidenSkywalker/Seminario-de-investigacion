@@ -1,0 +1,178 @@
+{
+  "escenario": "Validacion_Seguridad_S1_S7",
+  "distribucion_hosts_por_vlan": {
+    "VLAN_10_Estudiantes": 41,
+    "VLAN_20_Docentes": 49,
+    "VLAN_30_Administrativos": 22,
+    "VLAN_40_Servidores": 10,
+    "VLAN_50_Invitados_WiFi": 11,
+    "VLAN_99_Gestion": 5
+  },
+  "pruebas_s1_s7": [
+    {
+      "id": "S1_Permitido",
+      "desc": "VLAN 10 (Estudiantes) -> VLAN 40 (Servidores Web/LMS)",
+      "origen": {
+        "equipo": "ATC1",
+        "modelo": "PC-PT",
+        "interfaz": "FastEthernet0",
+        "ip": "120.10.10.26",
+        "tieneCli": true
+      },
+      "destino": "120.10.40.2",
+      "esperado": "PERMITIDO",
+      "lanzado": true
+    },
+    {
+      "id": "S2_BloqueoLateral",
+      "desc": "VLAN 10 (Estudiantes) -> VLAN 20 (Docentes) y VLAN 30 (Admin)",
+      "origen": {
+        "equipo": "ATC1",
+        "modelo": "PC-PT",
+        "interfaz": "FastEthernet0",
+        "ip": "120.10.10.26",
+        "tieneCli": true
+      },
+      "destino": "120.10.20.22",
+      "esperado": "BLOQUEADO (ACL 110)",
+      "lanzado": true
+    },
+    {
+      "id": "S3_Docentes",
+      "desc": "VLAN 20 (Docentes) -> VLAN 40 (Servidores) y bloqueo a VLAN 30",
+      "origen": {
+        "equipo": "ATC4",
+        "modelo": "PC-PT",
+        "interfaz": "FastEthernet0",
+        "ip": "120.10.20.22",
+        "tieneCli": true
+      },
+      "destino": "120.10.40.2",
+      "esperado": "PERMITIDO a V40 / BLOQUEADO a V30",
+      "lanzado": true
+    },
+    {
+      "id": "S4_AdminInterCampus",
+      "desc": "VLAN 30 (Administrativos Central) -> VLAN 30 Culiacan (130.20.30.x)",
+      "origen": {
+        "equipo": "PC4",
+        "modelo": "PC-PT",
+        "interfaz": "FastEthernet0",
+        "ip": "150.40.30.18",
+        "tieneCli": true
+      },
+      "destino": "130.20.30.1",
+      "esperado": "PERMITIDO (OSPF + ACL 130)",
+      "lanzado": true
+    },
+    {
+      "id": "S5_ContencionInvitados",
+      "desc": "VLAN 50 (Wi-Fi/Invitados) -> Red Interna (120.10.40.2)",
+      "origen": {
+        "equipo": "Admin Culiacan",
+        "modelo": "Laptop-PT",
+        "interfaz": "Wireless0",
+        "ip": "130.20.50.13",
+        "tieneCli": true
+      },
+      "destino": "120.10.40.2",
+      "esperado": "BLOQUEADO (ACL 150)",
+      "lanzado": true
+    },
+    {
+      "id": "S6_PlanoGestionV99",
+      "desc": "VLAN 10 -> VLAN 99 Gestion (120.10.99.2) vs V99 -> V99",
+      "origen": {
+        "equipo": "ATC1",
+        "modelo": "PC-PT",
+        "interfaz": "FastEthernet0",
+        "ip": "120.10.10.26",
+        "tieneCli": true
+      },
+      "destino": "120.10.99.2",
+      "esperado": "BLOQUEADO desde V10 / PERMITIDO en V99",
+      "lanzado": true
+    },
+    {
+      "id": "S7_OSPF_WAN_MultiCampus",
+      "desc": "Convergencia WAN OSPF Area 0 entre los 5 Campus",
+      "origen": {
+        "equipo": "SW_Core_Central",
+        "modelo": "2960-24TT",
+        "interfaz": "Vlan99",
+        "ip": "120.10.99.2",
+        "tieneCli": true
+      },
+      "destino": "160.50.99.2",
+      "esperado": "CONVERGENCIA 100% (5 Campus)",
+      "lanzado": true
+    }
+  ],
+  "auditoria_routers": [
+    {
+      "router": "Campus_Central",
+      "acls_activas": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "vty_ssh_vlan99": true,
+      "ospf_area0": true,
+      "dhcp_bootps": true
+    },
+    {
+      "router": "Campus_Culiacan",
+      "acls_activas": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "vty_ssh_vlan99": true,
+      "ospf_area0": true,
+      "dhcp_bootps": true
+    },
+    {
+      "router": "Campus_Posgrado",
+      "acls_activas": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "vty_ssh_vlan99": true,
+      "ospf_area0": true,
+      "dhcp_bootps": true
+    },
+    {
+      "router": "Campus_Ingenieria",
+      "acls_activas": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "vty_ssh_vlan99": true,
+      "ospf_area0": true,
+      "dhcp_bootps": true
+    },
+    {
+      "router": "Campus_Sur",
+      "acls_activas": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "vty_ssh_vlan99": true,
+      "ospf_area0": true,
+      "dhcp_bootps": true
+    }
+  ]
+}
